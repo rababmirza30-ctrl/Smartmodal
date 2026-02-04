@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Order AI - STREXCEL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #503272 0%, #1e8e96 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: #fdfdfd;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .package-card {
+            background: #fdfdfd;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.3);
+        }
+
+        .package-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #503272, #1e8e96);
+        }
+
+        .package-card.multi-channel {
+            border: 3px solid #1e8e96;
+        }
+
+        .package-card.multi-channel::before {
+            background: linear-gradient(90deg, #1e8e96, #503272);
+        }
+
+        .badge {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            color: #fdfdfd;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(30, 142, 150, 0.3);
+        }
+
+        .package-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #503272;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            padding-right: 100px;
+        }
+
+        .package-subtitle {
+            font-size: 1.1rem;
+            color: #1e8e96;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .package-tagline {
+            font-size: 1rem;
+            color: #7f8290;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .package-description {
+            color: #7f8290;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 4px solid #1e8e96;
+        }
+
+        .section-heading {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #503272;
+            margin: 30px 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-heading::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #503272, #1e8e96);
+            border-radius: 2px;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .features-list li {
+            padding: 12px 0 12px 35px;
+            color: #503272;
+            position: relative;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #1e8e96;
+            font-weight: bold;
+            font-size: 1.3rem;
+            top: 10px;
+        }
+
+        .challenges-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .challenges-list li {
+            padding: 12px 0 12px 35px;
+            color: #7f8290;
+            position: relative;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .challenges-list li::before {
+            content: '✗';
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.3rem;
+            top: 10px;
+        }
+
+        .cta-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            text-decoration: none;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 25px rgba(80, 50, 114, 0.3);
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(135deg, #1e8e96, #503272);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(30, 142, 150, 0.4);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #b7bfcc, #e8eaed);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 5px solid #1e8e96;
+        }
+
+        .highlight-box p {
+            color: #503272;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .channels-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            color: #fdfdfd;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 15px 0;
+        }
+
+        /* Pricing Button */
+        .pricing-toggle {
+            display: inline-block;
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            border: none;
+            width: 100%;
+        }
+
+        .pricing-toggle:hover {
+            background: linear-gradient(135deg, #1e8e96, #503272);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 142, 150, 0.3);
+        }
+
+        /* Pricing Modal Styles */
+        .pricing-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(80, 50, 114, 0.8);
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .pricing-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pricing-modal-content {
+            background: #fdfdfd;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b6b;
+            color: #fdfdfd;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.4);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #ff5252;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #503272;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-header p {
+            color: #7f8290;
+            font-size: 1rem;
+        }
+
+        .pricing-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .pricing-option {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-option.recommended {
+            background: linear-gradient(135deg, #e8f3f5, #d4ebee);
+            border-color: #1e8e96;
+            position: relative;
+        }
+
+        .pricing-option.recommended::before {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e8e96;
+            color: #fdfdfd;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .pricing-option h3 {
+            color: #503272;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pricing-option.recommended h3 {
+            color: #1e8e96;
+        }
+
+        .price-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #b7bfcc;
+        }
+
+        .price-detail:last-child {
+            border-bottom: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #503272;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .price-detail.recommended-price:last-child {
+            border-top-color: #1e8e96;
+        }
+
+        .price-label {
+            color: #503272;
+            font-weight: 600;
+        }
+
+        .price-value {
+            color: #7f8290;
+            font-weight: 600;
+        }
+
+        .price-value.highlight {
+            color: #1e8e96;
+            font-weight: 700;
+        }
+
+        .savings-banner {
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            color: #fdfdfd;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .savings-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .savings-banner p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .modal-cta-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            text-decoration: none;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(80, 50, 114, 0.3);
+        }
+
+        .modal-cta-btn:hover {
+            background: linear-gradient(135deg, #1e8e96, #503272);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(30, 142, 150, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .pricing-modal-content {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .pricing-comparison {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.4rem;
+            }
+
+            .pricing-option {
+                padding: 20px;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .packages-grid {
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+                padding: 0 15px;
+            }
+
+            .packages-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .package-card {
+                padding: 30px 25px;
+            }
+
+            .package-title {
+                font-size: 1.5rem;
+                padding-right: 0;
+            }
+
+            .badge {
+                position: static;
+                display: inline-block;
+                margin-bottom: 15px;
+            }
+
+            .section-heading {
+                font-size: 1.1rem;
+            }
+
+            .features-list li,
+            .challenges-list li {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 5px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+
+            .package-card {
+                padding: 25px 20px;
+            }
+
+            .package-title {
+                font-size: 1.3rem;
+            }
+
+            .package-subtitle {
+                font-size: 1rem;
+            }
+
+            .cta-button {
+                padding: 15px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Smart Order AI Systems</h1>
+            <p>Transform your restaurant ordering with intelligent AI-powered solutions</p>
+        </div>
+
+        <div class="packages-grid">
+            <!-- Package 1: Smart Order AI -->
+            <div class="package-card">
+                <div class="package-title">Smart Order AI System</div>
+                <div class="package-subtitle">Effortless AI Ordering via Email</div>
+                <div class="package-tagline">Never miss another call or order — let Smart Order AI handle it.</div>
+
+                <div class="package-description">
+                    <strong>Let your customers call, talk, and order — all hands-free.</strong> Smart Order AI listens,
+                    responds, and sends your webstore link instantly via <strong>email</strong> so customers can
+                    complete their orders in seconds.
+                </div>
+
+                <div class="channels-badge">
+                    📧 Email Integration
+                </div>
+
+                <div class="section-heading">Key Features</div>
+                <ul class="features-list">
+                    <li><strong>AI answers calls</strong> and instantly delivers webstore link via email</li>
+                    <li>Supports your <strong>existing online store</strong> or our <strong>ultra-fast custom
+                            webstore</strong> (optional add-on)</li>
+                    <li>Automated, hands-free order management</li>
+                    <li>Reduce missed calls and improve customer experience</li>
+                </ul>
+
+                <div class="section-heading">Challenges Addressed</div>
+                <ul class="challenges-list">
+                    <li>Lost orders due to busy staff or missed calls</li>
+                    <li>Slow response times during rush hours</li>
+                    <li>Frustrated customers unable to place orders</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>Perfect for:</strong> Restaurants looking to automate order taking and reduce missed
+                        calls with simple email integration.</p>
+                </div>
+
+                <button class="pricing-toggle" onclick="openPricingModal('aiModal1')">View Pricing Options 💰</button>
+            </div>
+
+            <!-- Package 2: Smart Order AI Multi-Channel -->
+            <div class="package-card multi-channel">
+                <div class="badge">MULTI-CHANNEL</div>
+
+                <div class="package-title">Smart Order AI System - Multi-Channel</div>
+                <div class="package-subtitle">Smart Ordering. Every Channel. Everywhere.</div>
+                <div class="package-tagline">Smart Order AI that connects instantly across email, SMS, WhatsApp &
+                    iMessage.</div>
+
+                <div class="package-description">
+                    <strong>Meet your customers where they are.</strong> Smart Order AI Multi delivers your webstore
+                    link instantly through <strong>Email, SMS, WhatsApp, or iMessage</strong> — giving diners the
+                    freedom to order on their favorite platform.
+                </div>
+
+                <div class="channels-badge">
+                    📧 Email | 💬 SMS | 📱 WhatsApp | 💌 iMessage
+                </div>
+
+                <div class="section-heading">Key Features</div>
+                <ul class="features-list">
+                    <li>AI answers every incoming call</li>
+                    <li>Multi-channel webstore delivery — <strong>email, SMS, WhatsApp, or iMessage</strong></li>
+                    <li>Use your existing store or upgrade to our lightning-fast custom webstore</li>
+                    <li>Eliminate lost orders and missed calls</li>
+                    <li>Increases convenience and customer satisfaction</li>
+                </ul>
+
+                <div class="section-heading">Challenges Addressed</div>
+                <ul class="challenges-list">
+                    <li>Poor customer experience from unanswered calls</li>
+                    <li>Missed orders during peak hours</li>
+                    <li>Inefficient communication with customers</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>Perfect for:</strong> Restaurants that want maximum reach and customer convenience by
+                        engaging across all communication channels.</p>
+                </div>
+
+                <button class="pricing-toggle" onclick="openPricingModal('aiModal2')">View Pricing Options 💰</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Modals -->
+    <!-- Modal 1: Smart Order AI System -->
+    <div id="aiModal1" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'aiModal1')">
+        <div class="pricing-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closePricingModal('aiModal1')">×</button>
+            <div class="modal-header">
+                <h2>Smart Order AI System</h2>
+                <p>Smart Order AI System with Email Integration Only</p>
+            </div>
+
+            <div class="pricing-comparison">
+                <div class="pricing-option">
+                    <h3>Monthly Subscription</h3>
+                    <div class="price-detail">
+                        <span class="price-label">Setup Fee:</span>
+                        <span class="price-value">₦900,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">Monthly Fee:</span>
+                        <span class="price-value">₦600,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">12 Months:</span>
+                        <span class="price-value">₦7,200,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">Total Year 1:</span>
+                        <span class="price-value">₦8,100,000</span>
+                    </div>
+                </div>
+
+                <div class="pricing-option recommended">
+                    <h3>Annual Subscription</h3>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Setup Fee:</span>
+                        <span class="price-value highlight">₦0 (FREE!)</span>
+                    </div>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Annual Fee:</span>
+                        <span class="price-value">₦6,000,000</span>
+                    </div>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Total Year 1:</span>
+                        <span class="price-value highlight">₦6,000,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="savings-banner">
+                <h3>💰 Save ₦2,100,000</h3>
+                <p>25.9% Cost Reduction with Annual Subscription</p>
+            </div>
+
+            <a href="https://servprop.strexcel.com/rfestimate---smart-order-ai-system" class="modal-cta-btn">Subscribe
+                Now</a>
+        </div>
+    </div>
+
+    <!-- Modal 2: Smart Order AI Multi-Channel -->
+    <div id="aiModal2" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'aiModal2')">
+        <div class="pricing-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closePricingModal('aiModal2')">×</button>
+            <div class="modal-header">
+                <h2>Smart Order AI Multi-Channel</h2>
+                <p>Smart Order AI System with Multi-Channel - SMS/WhatsApp/iMessage Integration</p>
+            </div>
+
+            <div class="pricing-comparison">
+                <div class="pricing-option">
+                    <h3>Monthly Subscription</h3>
+                    <div class="price-detail">
+                        <span class="price-label">Setup Fee:</span>
+                        <span class="price-value">₦1,200,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">Monthly Fee:</span>
+                        <span class="price-value">₦800,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">12 Months:</span>
+                        <span class="price-value">₦9,600,000</span>
+                    </div>
+                    <div class="price-detail">
+                        <span class="price-label">Total Year 1:</span>
+                        <span class="price-value">₦10,800,000</span>
+                    </div>
+                </div>
+
+                <div class="pricing-option recommended">
+                    <h3>Annual Subscription</h3>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Setup Fee:</span>
+                        <span class="price-value highlight">₦0 (FREE!)</span>
+                    </div>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Annual Fee:</span>
+                        <span class="price-value">₦8,000,000</span>
+                    </div>
+                    <div class="price-detail recommended-price">
+                        <span class="price-label">Total Year 1:</span>
+                        <span class="price-value highlight">₦8,000,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="savings-banner">
+                <h3>💰 Save ₦2,800,000</h3>
+                <p>25.9% Cost Reduction with Annual Subscription</p>
+            </div>
+
+            <a href="https://servprop.strexcel.com/rfestimate---smart-order-ai-multi-channel"
+                class="modal-cta-btn">Subscribe Now</a>
+        </div>
+    </div>
+
+    <script>
+        function openPricingModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePricingModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOutsideClick(event, modalId) {
+            if (event.target.classList.contains('pricing-modal')) {
+                closePricingModal(modalId);
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.pricing-modal.active');
+                modals.forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+
+</html>
